@@ -29,7 +29,7 @@ const flipChar = (c) => ({ "/": "\\", "\\": "/", "(": ")", ")": "(", "<": ">", "
 const S = SPRITES;
 const FRAMES = {
   ...S,
-  run: [[" o ", "/|\\", " | ", "/ >"], [" o ", "\\|/", " | ", " > "]],
+  run: [[" o ", "/|\\", " | ", "/ >"], [" o ", "\\|/", " | ", " //"]],
   pushup: [["   ", "   ", "o--", "^ ^"], ["   ", "   ", "   ", "o=="]],
   read: [" o ", "/|]", " | ", "/ \\"],
   dizzy: [[" o~", "/|\\", " | ", "/ \\"], ["~o ", "/|\\", " | ", "/ \\"]],
@@ -48,6 +48,14 @@ function frameFor(name, t) {
   if (!Array.isArray(pic[0])) return pic;
   const i = BY_DISTANCE[name] ? Math.floor(Math.abs(t || 0) / 1.6) : Math.floor(Math.abs(t || 0) * (RATE[name] || 3));
   return pic[i % pic.length];
+}
+
+// A pose of its own, if this one has one (see "poses" in crewlist.js), or
+// everyone's.
+function ownFrame(o) {
+  const mine = o.look && o.look.poses && o.look.poses[o.name];
+  if (!mine) return frameFor(o.name, o.t);
+  return Array.isArray(mine[0]) ? mine[Math.floor(Math.abs(o.t || 0) * 3) % mine.length] : mine;
 }
 
 // The picture turned to face the right way, with this one's own head, body,
@@ -100,10 +108,10 @@ function block(left, top, rows, extra) {
 // The rows of one figure's block: a word above, then its picture with what
 // it carries. o: { name, t, facing, colour, look, weapon, say }.
 function personRows(o) {
-  const left = o.facing < 0, pic = dress(frameFor(o.name, o.t), o.look, o.facing), colour = o.colour || ascii.BLUE;
+  const left = o.facing < 0, pic = dress(ownFrame(o), o.look, o.facing), colour = o.colour || ascii.BLUE;
   const cells = [];
   for (let r = 0; r < pic.length; r++) cells.push(Array.from({ length: BOX_W }, () => [" ", colour]));
-  pic.forEach((line, r) => { for (let k = 0; k < 3; k++) cells[r][BODY + k] = [line[k], colour]; });
+  pic.forEach((line, r) => { for (let k = 0; k < line.length; k++) cells[r][BODY + k] = [line[k], colour]; });
   // The marks hang from the row its head is on. Lying down, it carries nothing.
   const headRow = pic.findIndex((line) => line.trim() !== "");
   const mode = o.name === "aim" ? "aim" : o.name === "swing" ? "strike" : "carry";

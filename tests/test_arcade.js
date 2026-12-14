@@ -2298,7 +2298,7 @@ const tick = () => new Promise((r) => setImmediate(r));
     {
       const SP = P.decorParts.SPRITES;
       const frames = [].concat(...Object.keys(SP).map((k) => (Array.isArray(SP[k][0]) ? SP[k] : [SP[k]])));
-      check("every picture of him is four rows of three plain characters", frames.length >= 30 && frames.every((f) => f.length === 4 && f.every((line) => line.length === 3 && /^[ -~]{3}$/.test(line))));
+      check("every picture of him is four rows of three or four plain characters", frames.length >= 30 && frames.every((f) => f.length === 4 && f.every((line) => line.length >= 3 && line.length <= 4 && /^[ -~]+$/.test(line))));
       check("standing, he is four rows tall: head, arms, body and legs", SP.stand.join("|") === " o |/|\\| | |/ \\" && frames.every((f) => f.join("").indexOf("o") >= 0));
     }
 
@@ -5489,20 +5489,20 @@ const tick = () => new Promise((r) => setImmediate(r));
       const who = (id) => CREW2.find((c) => c.id === id);
       const flat = (rows) => rows.map((pieces) => pieces.map((p) => p[0]).join(""));
       const allFrames = []; Object.keys(TC.FRAMES).forEach((k) => { const f = TC.FRAMES[k]; (Array.isArray(f[0]) ? f : [f]).forEach((pic) => allFrames.push(pic)); });
-      check("every picture of a figure is three characters wide and four rows tall, in plain characters", allFrames.length > 40 && allFrames.every((pic) => pic.length === 4 && pic.every((l) => l.length === 3 && /^[\x20-\x7e]*$/.test(l))));
+      check("every picture of a figure is three or four characters wide and four rows tall, in plain characters", allFrames.length > 40 && allFrames.every((pic) => pic.length === 4 && pic.every((l) => l.length >= 3 && l.length <= 4 && /^[\x20-\x7e]*$/.test(l))));
       const posesUsed = Object.keys(HR2.ACTS).map((k) => HR2.ACTS[k].pose).concat(["walk", "run", "fall", "cheer", "sit", "read", "dizzy", "shake", "reach", "throw", "stand", "swing", "wave", "think", "flat", "crouch", "leap", "climb", "held", "getup", "aim", "draw"]);
       check("there is a picture for everything they do indoors and out", posesUsed.every((p) => !!TC.FRAMES[p]), posesUsed.filter((p) => !TC.FRAMES[p]).join());
       check("walking and running change picture as they go, and the rest with time", TC.frameFor("walk", 0) !== TC.frameFor("walk", 1.7) && TC.frameFor("walk", 0) === TC.frameFor("walk", 3.3) && TC.frameFor("run", 0) !== TC.frameFor("run", 1.7) && TC.frameFor("cheer", 0) !== TC.frameFor("cheer", 0.4) && TC.frameFor("stand", 5) === TC.FRAMES.stand && TC.frameFor("no such thing", 1) === TC.FRAMES.stand);
       const stood = (id, facing) => TC.dress(TC.FRAMES.stand, who(id).text, facing || 1);
-      check("each of the four has its own look: Skye a small head, Fern an egg head, Custard a big head and a thick body", stood("skye").join("|") === " o |/|\\| | |/ \\" && stood("fern").join("|") === " 0 |/|\\| | |/ \\" && stood("custard").join("|") === " O |/#\\| # |/ \\");
-      check("and Pepper is a row shorter, with big feet", stood("pepper").join("|") === "   | o |/|\\|J L" && TC.dress(TC.FRAMES.sit, who("pepper").text, 1).join("|") === TC.FRAMES.sit.join("|"));
+      check("each of the four has its own look: Skye a small head, Fern an egg head, Custard a big head", stood("skye").join("|") === " o |/|\\| | |/ \\" && stood("fern").join("|") === " 0 |/|\\| | |/ \\" && stood("custard").join("|") === " O |/|\\| | |/ \\");
+      check("and Pepper is a row shorter, and sleeps curled up", stood("pepper").join("|") === "   | o |/|\\|/ \\" && who("pepper").text.poses.sleep[3] === "o<<" && TC.dress(TC.FRAMES.sit, who("pepper").text, 1).join("|") === TC.FRAMES.sit.join("|"));
       check("no two of them look the same, and each has its own colour", new Set(CREW2.map((c) => stood(c.id).join("|") + c.colour)).size === 4 && new Set(CREW2.map((c) => c.colour)).size === 4 && CREW2.every((c) => c.text && typeof c.text.head === "string"));
       const right = TC.dress(TC.FRAMES.wave[0], who("skye").text, 1), left = TC.dress(TC.FRAMES.wave[0], who("skye").text, -1);
       check("facing left is the same picture the other way round", right[0] === " o/" && left[0] === "\\o " && right[1] === "/| " && left[1] === " |\\");
       const rows = TC.personRows({ name: "stand", facing: 1, colour: "#ff5a52", look: who("custard").text, say: "ta-da" }), text = flat(rows);
-      check("a figure's block is 11 wide: a word in white above, then the figure in its colour", text.length === 5 && text.every((l) => l.length === 11) && text[0] === "   ta-da   " && text[1] === "     O     " && text[2] === "    /#\\    " && rows[0].some((p) => p[1] === "#ffffff" && p[0].indexOf("ta-da") >= 0) && rows[1].some((p) => p[1] === "#ff5a52" && p[0].indexOf("O") >= 0));
+      check("a figure's block is 11 wide: a word in white above, then the figure in its colour", text.length === 5 && text.every((l) => l.length === 11) && text[0] === "   ta-da   " && text[1] === "     O     " && text[2] === "    /|\\    " && rows[0].some((p) => p[1] === "#ffffff" && p[0].indexOf("ta-da") >= 0) && rows[1].some((p) => p[1] === "#ff5a52" && p[0].indexOf("O") >= 0));
       const asleep = flat(TC.personRows({ name: "sleep", facing: 1, colour: "#62cbfb", look: who("skye").text, say: "zz" }));
-      check("lying down, the word sits just above it", asleep.length === 2 && asleep[0].trim() === "zz" && asleep[1].trim() === "o--");
+      check("lying down, the word sits just above it", asleep.length === 2 && asleep[0].trim() === "zz" && asleep[1].trim() === "o<-<");
       const weapons = [...new Set([].concat(...CREW2.map((c) => c.weapons)))];
       const armed = weapons.filter((w) => w !== "fists").map((w) => ({ w, rows: TC.personRows({ name: "stand", facing: 1, colour: "#62cbfb", look: who("skye").text, weapon: w }) }));
       check("every weapon they own is shown beside them (bare hands show nothing)", armed.every((a) => a.rows.some((r) => r.some((p) => p[1] === "#e8eef5"))) && !TC.personRows({ name: "stand", facing: 1, colour: "#62cbfb", look: who("skye").text, weapon: "fists" }).some((r) => r.some((p) => p[1] === "#e8eef5")), armed.filter((a) => !a.rows.some((r) => r.some((p) => p[1] === "#e8eef5"))).map((a) => a.w).join());
@@ -5635,7 +5635,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       now += 120; up(ax, ay);
       check("a click, and it hops onto the pointer for a ride", peek().drag === null && peek().pad === null && peek().riders().join() === a && peek().out[a].st.say === "hup!" && peek().S.rides === 1 && peek().out[a].handle.style.pointerEvents === "none");
       now += 50; move(700, 400); now += 300; move(700, 400); CR.tick();
-      check("it sits on the pointer wherever the pointer goes", peek().out[a].st.x === 702 && peek().out[a].st.y === 400 + 39 + 4 && peek().art.innerHTML.indexOf("LL") > 0 && peek().art.innerHTML.indexOf(CREW.find((c) => c.id === a).colour) > 0);
+      check("it sits on the pointer wherever the pointer goes", peek().out[a].st.x === 702 && peek().out[a].st.y === 400 + 39 + 4 && /\]\]|\[\[/.test(peek().art.innerHTML) && peek().art.innerHTML.indexOf(CREW.find((c) => c.id === a).colour) > 0);
       for (let i = 0; i < 4; i++) { now += 300; move(700, 400 + (i % 2)); CR.tick(); }      // a second goes by, and "hup!" fades
       move(700, 400);
       for (let i = 1; i <= 12; i++) { now += 20; move(700 + i * 40, 400); }
@@ -5709,7 +5709,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       check("and those inside lose their footing", inIds().every((id) => peek().home.members[id].act === "spill") && peek().S.spills === 1);
       check("it is still known to hang where it did", peek().houseRect().left === still.left && peek().houseRect().top === still.top);
       for (let i = 0; i < 90; i++) { now += 50; const [qx, qy] = swungTo(30); move(qx, qy, 1); CR.tick(); }
-      check("held over, they all slide into the low corner", inIds().every((id) => peek().home.members[id].x >= HR.ROOM_R - 3 * HR.HEAP) && new Set(inIds().map((id) => peek().home.members[id].floor + ":" + peek().home.members[id].x)).size === 4 && HS.peek().lastArt.indexOf("o-&lt;") > 0);
+      check("held over, they all slide into the low corner", inIds().every((id) => peek().home.members[id].x >= HR.ROOM_R - 3 * HR.HEAP) && new Set(inIds().map((id) => peek().home.members[id].floor + ":" + peek().home.members[id].x)).size === 4 && HS.peek().lastArt.indexOf("o--&lt;") > 0);
       { const [qx, qy] = swungTo(120); now += 40; move(qx, qy, 1); }
       check("it can only be pulled so far", peek().swing.a === 55);
       { const [qx, qy] = swungTo(30); now += 400; move(qx, qy, 1); now += 40; up(qx, qy); }

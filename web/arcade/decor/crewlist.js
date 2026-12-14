@@ -23,11 +23,11 @@ export const CREW = [
     about: "Skye's twin, and the calmer one: reads, and leads the plans",
     likes: ["read", "chalk", "flips"], weapons: ["bow", "lasso", "net"] },
   { id: "custard", name: "Custard", colour: "#ffd84d", size: 0.96,
-    features: { thick: 1.4, legs: 0.8, head: 1.25, shoulders: true, hands: "mitts" }, text: { head: "O", body: "#" },
+    features: { thick: 1.4, legs: 0.8, head: 1.25, shoulders: true, hands: "mitts" }, text: { head: "O" },
     about: "funny, energetic and likes to eat cake",
     likes: ["cake", "jokes", "bedbounce"], weapons: ["hammer", "bomb", "bigcage"] },
   { id: "pepper", name: "Pepper", colour: "#ff5a52", size: 0.8,
-    features: { thick: 0.92, legs: 1.12, feet: "big", lean: 3.5 }, text: { head: "o", small: true, feet: true },
+    features: { thick: 0.92, legs: 1.12, feet: "big", lean: 3.5 }, text: { head: "o", small: true, poses: { sleep: ["   ", "   ", "   ", "o<<"] } },
     about: "the fast one: impatient, cheeky, never still",
     likes: ["laps", "cartwheel", "sneak"], weapons: ["blaster", "bazooka", "bomb"] },
 ];
