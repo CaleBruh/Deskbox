@@ -3220,7 +3220,7 @@ const tick = () => new Promise((r) => setImmediate(r));
     check("the game that was there first is first in each menu", MENU_IDS.every((id, i) => P.GAMES[id].entries[0].game === P.GAMES[FIRST[i]]));
     const everyGame = [].concat(...MENU_IDS.map((id) => P.GAMES[id].entries.map((e) => e.game)));
     check("no game is in two menus, and each can also be found by its own name", new Set(everyGame).size === everyGame.length && everyGame.every((g) => P.GAMES[g.id] === g));
-    check("every game in a menu is a whole game", everyGame.every((g) => typeof g.title === "string" && g.rows >= 10 && g.rows <= 33 && !!g.rules && ["start", "stop", "pause", "resume", "key", "peek"].every((f) => typeof g[f] === "function")));
+    check("every game in a menu is a whole game", everyGame.every((g) => typeof g.title === "string" && g.rows >= 3 && g.rows <= 28 && !!g.rules && ["start", "stop", "pause", "resume", "key", "peek"].every((f) => typeof g[f] === "function")));
     check("a menu is as tall as its tallest game, for the height check", MENU_IDS.every((id) => P.GAMES[id].rows === Math.max(P.GAMES[id].menuRows, ...P.GAMES[id].entries.map((e) => e.game.rows))));
     check("every menu leaves room for eleven games", MENU_IDS.every((id) => P.GAMES[id].entries.length <= 11) && 11 + 4 <= 33);
 

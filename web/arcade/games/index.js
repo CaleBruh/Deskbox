@@ -32,6 +32,30 @@ import { meteorDefence } from "./meteor-defence.js";
 import { fallingSand } from "./falling-sand.js";
 import { weatherBox } from "./weather-box.js";
 import { tankKeeper } from "./tank-keeper.js";
+import { forestFire } from "./forest-fire.js";
+import { solarSystem } from "./solar-system.js";
+import { flock } from "./flock.js";
+import { grassRabbitsFoxes } from "./grass-rabbits-foxes.js";
+import { rippleTank } from "./ripple-tank.js";
+import { fireworks } from "./fireworks.js";
+import { seenOrNew } from "./seen-or-new.js";
+import { repeatThePattern } from "./repeat-the-pattern.js";
+import { backwardsDigits } from "./backwards-digits.js";
+import { whatChanged } from "./what-changed.js";
+import { twoBack } from "./two-back.js";
+import { pathRecall } from "./path-recall.js";
+import { colourOrder } from "./colour-order.js";
+import { runningTotal } from "./running-total.js";
+import { shuffledBoxes } from "./shuffled-boxes.js";
+import { smallNumberGrid } from "./small-number-grid.js";
+import { pictureGrid } from "./picture-grid.js";
+import { bridges } from "./bridges.js";
+import { cratePusher } from "./crate-pusher.js";
+import { pipes } from "./pipes.js";
+import { lightTheRoom } from "./light-the-room.js";
+import { mineField } from "./mine-field.js";
+import { doublingTiles } from "./doubling-tiles.js";
+import { wordBreaker } from "./word-breaker.js";
 import { numberRecall } from "./number-recall.js";
 import { pairs } from "./pairs.js";
 import { lightsOut } from "./lights-out.js";
@@ -76,14 +100,38 @@ export const CATEGORIES = {
     { game: fallingSand, about: "pour sand, water and stone" },
     { game: weatherBox, about: "a tiny landscape, the real weather" },
     { game: tankKeeper, about: "feed, breed and sell text fish" },
+    { game: forestFire, about: "trees grow, lightning, fires spread" },
+    { game: solarSystem, about: "planets and moons on their orbits" },
+    { game: flock, about: "birds that fly together by three rules" },
+    { game: grassRabbitsFoxes, about: "who eats whom, in balance" },
+    { game: rippleTank, about: "drop stones, watch the waves meet" },
+    { game: fireworks, about: "launch rockets into the night" },
   ] }),
   memory: makeCategory({ id: "memory", title: "MEMORY GAMES", entries: [
     { game: numberRecall, about: "remember where the numbers were" },
     { game: pairs, about: "find the matching pairs of cards" },
+    { game: seenOrNew, about: "have you seen this word before" },
+    { game: repeatThePattern, about: "copy a growing sequence" },
+    { game: backwardsDigits, about: "type the digits in reverse" },
+    { game: whatChanged, about: "spot the one symbol that changed" },
+    { game: twoBack, about: "say when a letter matches two back" },
+    { game: pathRecall, about: "walk the path you were shown" },
+    { game: colourOrder, about: "rebuild a row of colours" },
+    { game: runningTotal, about: "keep a running sum in your head" },
+    { game: shuffledBoxes, about: "follow the box with the dot" },
   ] }),
   logic: makeCategory({ id: "logic", title: "LOGIC PUZZLES", entries: [
     { game: lightsOut, about: "switch every light off" },
     { game: slidingTiles, about: "slide the numbers into order" },
+    { game: smallNumberGrid, about: "1 to 6 in every row and box" },
+    { game: pictureGrid, about: "fill the grid to find a picture" },
+    { game: bridges, about: "join every island with bridges" },
+    { game: cratePusher, about: "push every crate onto a spot" },
+    { game: pipes, about: "turn the pieces so every pipe joins up" },
+    { game: lightTheRoom, about: "place lamps so every cell is lit" },
+    { game: mineField, about: "uncover the field, avoid the mines" },
+    { game: doublingTiles, about: "slide and join equal numbers" },
+    { game: wordBreaker, about: "find a hidden word in eight tries" },
   ] }),
 };
 
@@ -119,6 +167,30 @@ export const GAMES = {
   "falling-sand":    fallingSand,
   "weather-box":     weatherBox,
   "tank-keeper":     tankKeeper,
+  "forest-fire":     forestFire,
+  "solar-system":    solarSystem,
+  "flock":           flock,
+  "grass-rabbits-foxes": grassRabbitsFoxes,
+  "ripple-tank":     rippleTank,
+  "fireworks":       fireworks,
+  "seen-or-new":     seenOrNew,
+  "repeat-the-pattern": repeatThePattern,
+  "backwards-digits": backwardsDigits,
+  "what-changed":    whatChanged,
+  "two-back":        twoBack,
+  "path-recall":     pathRecall,
+  "colour-order":    colourOrder,
+  "running-total":   runningTotal,
+  "shuffled-boxes":  shuffledBoxes,
+  "small-number-grid": smallNumberGrid,
+  "picture-grid":    pictureGrid,
+  "bridges":         bridges,
+  "crate-pusher":    cratePusher,
+  "pipes":           pipes,
+  "light-the-room":  lightTheRoom,
+  "mine-field":      mineField,
+  "doubling-tiles":  doublingTiles,
+  "word-breaker":    wordBreaker,
   "number-recall":   numberRecall,
   "pairs":           pairs,
   "lights-out":      lightsOut,
