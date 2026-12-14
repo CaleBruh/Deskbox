@@ -1,0 +1,77 @@
+/* The page is the whole desktop, see-through. Only what is drawn shows. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* The column of panels. Its place and text are copied from the GeekTool
+   columns beside it: Menlo 11 on 13 px lines, 50 characters wide. */
+.arcade-root {
+  position: absolute;
+  top: 16px;
+  left: 1116px;
+  width: 348px;
+  box-sizing: border-box;
+  padding-left: 5px;
+  color: #fff;
+  font: 11px/13px Menlo, monospace;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arcade-root pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+}
+
+.arcade-root .panel {
+  margin-bottom: 12px;
+}
+
+/* The button. It is one character wide; the padding makes it easier to
+   hit without making it look any bigger. */
+.arcade-root .toggle {
+  color: rgba(255, 255, 255, 0.35);
+  padding: 4px 6px;
+  margin: -4px -6px;
+}
+
+.arcade-root .game {
+  width: 332px;
+  margin-top: 6px;
+}
+
+.arcade-root .decor {
+  width: 332px;
+}
+
+/* The box those outside the house are drawn in. It has no size of its
+   own: they are placed by where they are on the screen. */
+.arcade-root .walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The plain text panels (see textpanels.js). Same text as the column. The
+   5 px is the small inset GeekTool left before its text. */
+.text-panel {
+  position: absolute;
+  margin: 0;
+  box-sizing: border-box;
+  padding-left: 5px;
+  overflow: hidden;
+  color: #fff;
+  font: 11px/13px Menlo, monospace;
+  white-space: pre;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
