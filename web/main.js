@@ -13,7 +13,8 @@ import { PANELS } from "./arcade/config.js";
 import { restoreIfEmpty } from "./arcade/storage.js";
 import { initialState, updateState, view, init, refreshFrequency, commandFor } from "./column.js";
 import { draw } from "./draw.js";
-import { startTextPanels, textPanelReport } from "./textpanels.js";
+import { startTextPanels, textPanelReport, placeTextPanels } from "./textpanels.js";
+import { startLayout, isMoving, useLayout, moveWidget, layoutReport } from "./layout.js";
 
 const COMMAND = commandFor(window.__HOST.scripts);
 
@@ -42,7 +43,10 @@ function refresh() {
 // lets clicks reach the page, and if not they go through to the desktop.
 // Over bare desktop the page gets no mouse events of its own, so the crew
 // is told where the pointer is from here.
+//
+// While the widgets are being moved, the page takes every click.
 window.__hostPointer = (x, y, buttons) => {
+  if (isMoving()) return true;
   const at = document.elementFromPoint(x, y);
   const drawn = !!(at && at.closest && at.closest(".arcade-root"));
   if (!drawn && window.__arcadePointer) window.__arcadePointer({ type: "mousemove", clientX: x, clientY: y, buttons: buttons || 0, target: null });
@@ -50,6 +54,7 @@ window.__hostPointer = (x, y, buttons) => {
 };
 
 function start() {
+  startLayout({ placeTextPanels });       // where everything goes (see layout.js), before anything is drawn
   startTextPanels(document.getElementById("textpanels"));
   desk = document.getElementById("desk");
   init(dispatch);
@@ -108,8 +113,32 @@ window.__deskSelfTest = async () => {
     // The plain text panels: give the slow ones a few seconds, then say what each shows.
     for (let i = 0; i < 16 && textPanelReport().some((p) => p.rows === 0); i++) await wait(500);
     out.textPanels = textPanelReport();
+    // Layouts: try every ready-made setup, then rearrange (which makes My
+    // own) and move one panel a little, then go back to Classic.
+    const cpu = () => { const r = document.querySelector(".text-panel").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; };
+    const col = () => { const r = document.querySelector(".arcade-root").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; };
+    const setups = [];
+    for (let n = 0; n < 5; n++) { useLayout(n); setups.push({ name: layoutReport().name, cpu: cpu(), column: col() }); }
+    useLayout(0);
+    window.__deskLayout({ rearrange: true });
+    const boxesShown = document.querySelectorAll(".mover").length;
+    const takesAllClicks = window.__hostPointer(60, 600, 0);
+    moveWidget("g:CPU", 30, 60);
+    const nudged = cpu(), ownNow = layoutReport().name;
+    window.__deskLayout({ move: false });
+    useLayout(0);
+    out.layout = { setups, boxesShown, takesAllClicks, nudged, ownNow, back: cpu(), boxesGone: document.querySelectorAll(".mover").length === 0,
+      letsClicksThroughAgain: window.__hostPointer(60, 600, 0) === false, current: layoutReport().name };
   } catch (e) { out.failed = String(e && e.message || e); }
-  out.errors = window.__deskErrors;
+  out.errors = window.__deskErrors.slice();
+  // The lock-down: the page may not reach the web, and may not be sent
+  // anywhere else. (Both are stopped before anything leaves the Mac.)
+  try { await fetch("https://example.com/"); out.webRequestBlocked = false; } catch (e) { out.webRequestBlocked = true; }
+  const away = document.createElement("a");
+  away.href = "file:///etc/hosts";
+  document.body.appendChild(away); away.click(); away.remove();
+  await wait(300);
+  out.stillOnOwnPage = location.protocol === "deskbox:";
   return JSON.stringify(out);
 };
 

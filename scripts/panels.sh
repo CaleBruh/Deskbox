@@ -143,3 +143,9 @@ if [[ -s $big ]]; then
     [[ $bytes == <-> ]] && print -- "file=$bytes\t${file_path:t}"
   done
 fi
+
+# The eight busiest programs right now: share of one core, then the name.
+# Only the short name is kept (no folders, no arguments).
+ps -Aceo pcpu=,comm= -r 2>/dev/null | head -8 | while read -r cpu name; do
+  [[ -n $name && $cpu == <->.<-> ]] && print -- "proc=$cpu\t$name"
+done

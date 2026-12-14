@@ -6,7 +6,8 @@
 // go through them to the desktop.
 //
 // Where each one goes is read from the same map the crew climbs on
-// (arcade/decor/desktop-map.js), so the two can never disagree.
+// (arcade/decor/desktop-map.js), so the two can never disagree. Moving a
+// widget (layout.js) changes the map and then calls placeTextPanels().
 import { run } from "./host.js";
 import { DESKTOP_MAP } from "./arcade/decor/desktop-map.js";
 
@@ -58,13 +59,12 @@ export function startTextPanels(desk) {
     if (!place) return;
     const pre = document.createElement("pre");
     pre.className = "text-panel";
-    pre.style.left = place.x + "px";
-    pre.style.top = (place.y - top) + "px";
     pre.style.width = place.w + "px";
     pre.style.height = Math.ceil(place.h / LINE) * LINE + "px";     // whole lines only: never half a row of text
     desk.appendChild(pre);
     entry.el = pre;
     entry.place = place;
+    placeOne(entry, top);
     // "|| true": a script that prints its text and then reports a failure
     // (the battery one does) still has its text shown, as GeekTool did.
     const command = "/usr/bin/env WIDTH=50 /bin/zsh " + quote(host.scripts + "/" + panel.script) + " || true";
@@ -77,6 +77,17 @@ export function startTextPanels(desk) {
     // Start them a little apart, so eighteen scripts do not all run at once.
     timers.push(setTimeout(() => { refresh(); timers.push(setInterval(refresh, panel.every * 1000)); }, 100 + i * 120));
   });
+}
+
+function placeOne(entry, top) {
+  entry.el.style.left = entry.place.x + "px";
+  entry.el.style.top = (entry.place.y - top) + "px";
+}
+
+// Put every panel where the map says now (after a widget was moved).
+export function placeTextPanels() {
+  const top = Number((window.__HOST || {}).top) || 0;
+  shown.forEach((entry) => { if (entry.el) placeOne(entry, top); });
 }
 
 // What each panel shows right now, for the self-test.

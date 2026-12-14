@@ -1,0 +1,26 @@
+// An example of a game's checks (this file is not run: its name does not
+// end in .js). It checks Bat and Bricks, a game that already exists.
+module.exports = async function (t) {
+  const { batAndBricks: G } = await t.load("arcade/games/bat-and-bricks.js");
+  const R = G.rules;
+
+  t.section("Bat and Bricks: the rules");
+  const run = R.newRun(t.seeded("example"));
+  t.check("a new run has three balls and level 1", run.lives === 3 && run.level === 1);
+
+  t.section("Bat and Bricks: playing it");
+  t.wipe();
+  const g = t.open(G);
+  t.check("it is 20 rows of 50", G.rows === 20 && g.rows().every((r) => r.length === 50));
+  t.check("every row fits the 50 columns", g.rows().every((r) => r.length <= 50));
+  g.tap("space");
+  t.check("Space starts the run", g.peek().view.mode === "play");
+  g.go(600);
+  G.pause();
+  t.check("pausing stops the run where it is", g.peek().view.mode === "wait", g.rows().slice(-3).join(" / "));
+  const ballWas = g.peek().run.ball.y;
+  t.clock.now += 5 * 60 * 1000;      // five minutes away
+  G.resume();
+  t.check("nothing moved while it was paused", g.peek().run.ball.y === ballWas);
+  G.stop();
+};

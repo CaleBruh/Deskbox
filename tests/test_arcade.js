@@ -3556,7 +3556,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       W.stop(); W.start(wel);
       check("after a finished run it opens ready for a new one, with the best shown", W.peek().view.mode === "idle" && / best 4$/.test(wrow(0)) && wrow(20).startsWith("[start]"));
       W.stop();
-      check("it is in the arcade menu, second after Asteroid Dodger", P.GAMES.arcade.entries[1].game === W && P.GAMES.arcade.entries[0].game === P.GAMES["asteroid-dodger"] && P.GAMES.arcade.rows === 28);
+      check("it is in the arcade menu, second after Asteroid Dodger", P.GAMES.arcade.entries[1].game === W && P.GAMES.arcade.entries[0].game === P.GAMES["asteroid-dodger"] && P.GAMES.arcade.rows <= 28);
     }
 
     // ---- Life Grid
@@ -3702,7 +3702,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       store.lifeGrid_v1 = JSON.stringify({ cells: ["bad"] }); L.start(lel);
       check("a damaged save gives a fresh random grid", LR.countAlive(L.peek().grid) > 300);
       L.stop();
-      check("it is in the simulations menu, second after Ant Farm", P.GAMES.sim.entries.length === 2 && P.GAMES.sim.entries[1].game === L && P.GAMES.sim.entries[0].game === P.GAMES["ant-farm"]);
+      check("it is in the simulations menu, second after Ant Farm", P.GAMES.sim.entries.length >= 2 && P.GAMES.sim.entries[1].game === L && P.GAMES.sim.entries[0].game === P.GAMES["ant-farm"]);
     }
 
     // ---- Pairs

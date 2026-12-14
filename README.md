@@ -35,6 +35,24 @@ To try it without showing anything on the desktop:
 It loads the page unseen, tries the main things, writes
 `~/Library/Application Support/Deskbox/selftest-report.json`, and quits.
 
+## Where the widgets go
+
+Click the Deskbox icon in the menu bar and choose **Settings...**. The
+window shows six small pictures of the screen; click one to use it:
+
+- **Classic**: the usual arrangement
+- **Mirrored**: the same, left for right
+- **Column on the left**: the games column at the left edge
+- **Column between**: the games column between the panels
+- **Spread out**: everything spread over the whole width
+- **My own**: your own arrangement
+
+**Rearrange Widgets...** puts a dashed box over every widget on the
+desktop: drag them wherever you like (the arrow keys nudge the last one you
+touched; hold Shift for bigger steps), then press Esc. What you make is
+kept as My own. If a ready-made setup was in use, My own starts as a copy
+of it; the ready-made setups themselves never change.
+
 ## Settings of your own
 
 - Weather: put the name of your place, one line such as `Paris` or
@@ -52,6 +70,12 @@ It loads the page unseen, tries the main things, writes
   may ask for: to run a shell command and be told what it printed
   (`web/host.js`). The page only ever loads its own files from inside the
   app, never anything from the internet.
+- To keep that door safe: only the app's own page may use it, the window
+  refuses to show any other page, files and links dropped on it are
+  ignored, and the page's own rules (in `web/index.html`) forbid web
+  requests and code from anywhere else.
+- `web/layout.js` knows the ready-made setups and moves the widgets;
+  `app/settings.swift` is the Settings window.
 - Clicks only reach the page where it has drawn something. Everywhere else
   they go through to the desktop underneath.
 - Saves are kept in `~/Library/Application Support/Deskbox/saves`.
@@ -68,8 +92,9 @@ zsh tests/run.sh
 ```
 
 This needs `node`. It loads the code in `web/` into a stand-in for the
-browser and tries the games, the decorations and the column: about two
-thousand checks. It needs no browser and does not start the app.
+browser and tries the games, the decorations, the column and the
+layouts: a few thousand checks. Each newer game has its own file of
+checks in `tests/games/`; `MAKING_A_GAME.md` says how to add one. It needs no browser and does not start the app.
 
 ## Licence
 

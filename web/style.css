@@ -10,8 +10,8 @@ html, body {
    columns beside it: Menlo 11 on 13 px lines, 50 characters wide. */
 .arcade-root {
   position: absolute;
-  top: 16px;
-  left: 1116px;
+  top: var(--column-y, 16px);         /* set by layout.js */
+  left: var(--column-x, 1116px);
   width: 348px;
   box-sizing: border-box;
   padding-left: 5px;
@@ -74,4 +74,50 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
+}
+
+/* Moving the widgets (see layout.js): the whole desktop dims a little, and
+   each widget gets a dashed box to drag. */
+.movers {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.28);
+  font: 11px/13px Menlo, monospace;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.movers pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.movers-banner {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.mover {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: grab;
+}
+
+.mover pre {
+  padding: 2px 5px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mover.picked {
+  border: 1px solid #fff;
+  background: rgba(255, 255, 255, 0.14);
 }

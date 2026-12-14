@@ -68,6 +68,11 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     var logLines: [String] = []
     var commandsRun = 0, pointerNotes = 0, letThrough = 0, kept = 0
     var takesClicks = false        // does the window take clicks right now, or let them through
+    var layouts = LayoutNews()                 // what the page last said about where the widgets go (see layout.js)
+    var settings: SettingsWindow?
+    var doneItem: NSMenuItem?
+    var settingsBackAfterRearranging = false
+    var blockedLoads: [String] = [], refusedMessages = 0
 
     let selfTest = CommandLine.arguments.contains("--selftest")
     var webRoot: URL = Bundle.main.resourceURL!.appendingPathComponent("web")
@@ -103,6 +108,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
         window.__deskErrors = [];
         window.addEventListener("error", function (e) { window.__deskErrors.push(String(e.message) + " @ " + String(e.filename || "").split("/").pop() + ":" + e.lineno); });
         window.addEventListener("unhandledrejection", function (e) { window.__deskErrors.push("promise: " + String(e.reason && e.reason.message || e.reason)); });
+        document.addEventListener("securitypolicyviolation", function (e) { window.__deskErrors.push("blocked by the page's rules: " + e.violatedDirective + " " + e.blockedURI); });
         """
         config.userContentController.addUserScript(WKUserScript(source: first, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(self, name: "host")
@@ -123,6 +129,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
         web.setValue(false, forKey: "drawsBackground")       // so the desktop shows through
         web.navigationDelegate = self
         web.autoresizingMask = [.width, .height]
+        web.unregisterDraggedTypes()        // a file or link dropped on a widget is not opened in it
         window.contentView = web
         window.makeFirstResponder(web)
         window.orderFront(nil)
@@ -132,6 +139,12 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             item.button?.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: appName)
             let menu = NSMenu()
+            menu.addItem(withTitle: "Settings...", action: #selector(openSettings), keyEquivalent: ",").target = self
+            let done = menu.addItem(withTitle: "Done Rearranging", action: #selector(doneRearranging), keyEquivalent: "")
+            done.target = self
+            done.isHidden = true
+            doneItem = done
+            menu.addItem(.separator())
             menu.addItem(withTitle: "Reload", action: #selector(reload), keyEquivalent: "r").target = self
             menu.addItem(.separator())
             menu.addItem(withTitle: "Quit " + appName, action: #selector(quit), keyEquivalent: "q").target = self
@@ -153,15 +166,78 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     }
 
     @objc func reload() { pageLoaded = false; web.reload() }
+
     @objc func quit() { NSApp.terminate(nil) }
 
+    // ---- where the widgets go (the page does the work: web/layout.js)
+    func tellPage(_ ask: String) { web.evaluateJavaScript("window.__deskLayout && window.__deskLayout(\(ask))", completionHandler: nil) }
+
+    func makeSettings() -> SettingsWindow {
+        if let s = settings { return s }
+        let s = SettingsWindow()
+        s.onPick = { [weak self] n in self?.tellPage("{use: \(n)}") }
+        s.onRearrange = { [weak self] in self?.startRearranging() }
+        s.show(layouts)
+        settings = s
+        return s
+    }
+
+    @objc func openSettings() { makeSettings().open() }
+
+    // Rearranging changes My own. Starting it from a ready-made setup makes
+    // My own a copy of that setup, so ask first if that would undo work.
+    func startRearranging() {
+        let own = layouts.choices.count - 1
+        if layouts.current != own && layouts.ownMade {
+            let alert = NSAlert()
+            alert.messageText = "Start My own again from \"\(layouts.choices[layouts.current].name)\"?"
+            alert.informativeText = "This replaces the arrangement you made before. To change that one instead, pick My own first."
+            alert.addButton(withTitle: "Replace")
+            alert.addButton(withTitle: "Cancel")
+            if alert.runModal() != .alertFirstButtonReturn { return }
+        }
+        settingsBackAfterRearranging = settings?.window.isVisible ?? false
+        settings?.window.orderOut(nil)
+        // Keys (Esc, the arrows) should come to the widgets while rearranging.
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKey()
+        tellPage("{rearrange: true}")
+    }
+
+    @objc func doneRearranging() { tellPage("{move: false}") }
+
+    func heardAboutLayouts(_ body: [String: Any]) {
+        let wasMoving = layouts.moving
+        layouts = LayoutNews(body)
+        settings?.show(layouts)
+        doneItem?.isHidden = !layouts.moving
+        if wasMoving && !layouts.moving && settingsBackAfterRearranging {
+            settingsBackAfterRearranging = false
+            settings?.open()
+        }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { pageLoaded = true }
+
+    // The window only ever shows the app's own page. Anything else (a link,
+    // a dropped file, a page that tries to go elsewhere) is refused, because
+    // whatever is shown here could ask to run commands.
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let url = action.request.url, url.scheme == scheme, url.host == "app" { decisionHandler(.allow); return }
+        blockedLoads.append(String((action.request.url?.absoluteString ?? "?").prefix(80)))
+        decisionHandler(.cancel)
+    }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loadError = error.localizedDescription }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loadError = error.localizedDescription }
 
     // ---- what the page may ask for
+    // Only the app's own page, in the window itself (not a frame inside it),
+    // may ask.
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        let origin = message.frameInfo.securityOrigin
+        guard message.frameInfo.isMainFrame, origin.protocol == scheme, origin.host == "app" else { refusedMessages += 1; return }
         guard let body = message.body as? [String: Any], let kind = body["kind"] as? String else { return }
+        if kind == "layout" { heardAboutLayouts(body); return }
         if kind == "run", let id = body["id"] as? Int, let command = body["command"] as? String { run(id: id, command: command) }
         else if kind == "log", let text = body["text"] as? String { logLines.append(text); if logLines.count > 200 { logLines.removeFirst() } }
     }
@@ -184,12 +260,24 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
             var ok = false, text = ""
             do {
                 try process.run()
-                // Nothing the page asks for should take long: stop it after a minute.
-                DispatchQueue.global().asyncAfter(deadline: .now() + 60) { if process.isRunning { process.terminate() } }
-                let data = out.fileHandleForReading.readDataToEndOfFile()
+                // Nothing the page asks for should take long: stop it after a
+                // minute, and whatever it started too.
+                let pid = process.processIdentifier
+                DispatchQueue.global().asyncAfter(deadline: .now() + 60) {
+                    guard process.isRunning else { return }
+                    let children = Process()
+                    children.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
+                    children.arguments = ["-TERM", "-P", String(pid)]
+                    try? children.run()
+                    children.waitUntilExit()
+                    process.terminate()
+                }
+                var data = out.fileHandleForReading.readDataToEndOfFile()
                 process.waitUntilExit()
                 ok = process.terminationStatus == 0
-                text = String(data: data, encoding: .utf8) ?? ""
+                // No widget needs more than this; a runaway command cannot fill the memory.
+                if data.count > 1_000_000 { data = data.prefix(1_000_000) }
+                text = String(decoding: data, as: UTF8.self)
             } catch { text = "" }
             let reply = String(data: try! JSONSerialization.data(withJSONObject: [id, ok, text]), encoding: .utf8)!
             DispatchQueue.main.async { self.web.evaluateJavaScript("window.__hostReply && window.__hostReply.apply(null, \(reply))", completionHandler: nil) }
@@ -269,12 +357,25 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     }
 
     func writeSelfTest(page: Any, clicks: [String: Any]) {
+        // A picture of the Settings window as it would look, drawn by the app
+        // itself (nothing is shown on the screen), to check how it looks.
+        if let view = makeSettings().window.contentView {
+            view.appearance = NSAppearance(named: .aqua)
+            if let picture = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                NSColor.windowBackgroundColor.setFill()
+                view.cacheDisplay(in: view.bounds, to: picture)
+                try? picture.representation(using: .png, properties: [:])?.write(to: dataDir.appendingPathComponent("settings-preview.png"))
+            }
+        }
         do {
             let f = self.window.frame
             let report: [String: Any] = [
                 "app": appName, "pageLoaded": self.pageLoaded, "loadError": self.loadError,
                 "window": ["x": f.minX, "y": f.minY, "width": f.width, "height": f.height, "level": self.window.level.rawValue, "seeThrough": !self.window.isOpaque],
                 "filesServed": self.files.served, "filesMissing": self.files.missing, "commandsRun": self.commandsRun,
+                "blockedLoads": self.blockedLoads, "refusedMessages": self.refusedMessages, "layoutAsToldByPage": ["current": self.layouts.current, "moving": self.layouts.moving, "choices": self.layouts.choices.map { $0.name },
+                                       "widgets": self.layouts.widgets.count, "placesInEach": self.layouts.choices.map { $0.spots.count }],
+                "settingsWindow": ["tiles": self.makeSettings().tiles.filter { !$0.isHidden }.count, "shownOnScreen": self.settings?.window.isVisible ?? false],
                 "pointer": ["notes": self.pointerNotes, "keptClicks": self.kept, "letClicksThrough": self.letThrough], "clicks": clicks,
                 "log": self.logLines, "page": page,
             ]

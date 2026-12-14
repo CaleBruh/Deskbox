@@ -23,6 +23,15 @@ import { lander } from "./lander.js";
 import { batAndBricks } from "./bat-and-bricks.js";
 import { antFarm } from "./ant-farm.js";
 import { lifeGrid } from "./life-grid.js";
+import { processPatrol } from "./process-patrol.js";
+import { dungeon } from "./dungeon.js";
+import { dailyMaze } from "./daily-maze.js";
+import { fallingWords } from "./falling-words.js";
+import { starShooter } from "./star-shooter.js";
+import { meteorDefence } from "./meteor-defence.js";
+import { fallingSand } from "./falling-sand.js";
+import { weatherBox } from "./weather-box.js";
+import { tankKeeper } from "./tank-keeper.js";
 import { numberRecall } from "./number-recall.js";
 import { pairs } from "./pairs.js";
 import { lightsOut } from "./lights-out.js";
@@ -54,10 +63,19 @@ export const CATEGORIES = {
     { game: caveFlyer, about: "hold Space to rise through a cave" },
     { game: lander, about: "land gently before the fuel is gone" },
     { game: batAndBricks, about: "bounce a ball to break the bricks" },
+    { game: processPatrol, about: "catch runaway programs in time" },
+    { game: dungeon, about: "explore caves, fight, find the stairs" },
+    { game: dailyMaze, about: "one maze a day, against the clock" },
+    { game: fallingWords, about: "type the words before they land" },
+    { game: starShooter, about: "shoot the shapes, dodge the sparks" },
+    { game: meteorDefence, about: "burst the meteors, save the huts" },
   ] }),
   sim: makeCategory({ id: "sim", title: "SIMULATIONS", entries: [
     { game: antFarm, about: "ants, food and scent trails" },
     { game: lifeGrid, about: "cells that live and die by rule" },
+    { game: fallingSand, about: "pour sand, water and stone" },
+    { game: weatherBox, about: "a tiny landscape, the real weather" },
+    { game: tankKeeper, about: "feed, breed and sell text fish" },
   ] }),
   memory: makeCategory({ id: "memory", title: "MEMORY GAMES", entries: [
     { game: numberRecall, about: "remember where the numbers were" },
@@ -92,6 +110,15 @@ export const GAMES = {
   "bat-and-bricks":  batAndBricks,
   "ant-farm":        antFarm,
   "life-grid":       lifeGrid,
+  "process-patrol":  processPatrol,
+  "dungeon":         dungeon,
+  "daily-maze":      dailyMaze,
+  "falling-words":   fallingWords,
+  "star-shooter":    starShooter,
+  "meteor-defence":  meteorDefence,
+  "falling-sand":    fallingSand,
+  "weather-box":     weatherBox,
+  "tank-keeper":     tankKeeper,
   "number-recall":   numberRecall,
   "pairs":           pairs,
   "lights-out":      lightsOut,

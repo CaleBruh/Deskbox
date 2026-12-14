@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 APP=build/Deskbox.app
 rm -rf "$APP.new"
 mkdir -p "$APP.new/Contents/MacOS" "$APP.new/Contents/Resources"
-swiftc -O app/main.swift -o "$APP.new/Contents/MacOS/Deskbox" -framework AppKit -framework WebKit
+swiftc -O app/main.swift app/settings.swift -o "$APP.new/Contents/MacOS/Deskbox" -framework AppKit -framework WebKit
 cp app/Info.plist "$APP.new/Contents/Info.plist"
 cp -R web "$APP.new/Contents/Resources/web"
 cp -R scripts "$APP.new/Contents/Resources/scripts"

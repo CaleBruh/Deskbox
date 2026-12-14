@@ -10,8 +10,11 @@
 //   f.busy      0 (idle) up to 1 or more (very busy), or undefined
 //   f.files     a list of { name, bytes, size } with size as text ("752M");
 //               biggest first; an empty list if there is none
+//   f.procs     a list of { name, cpu } for the busiest programs right now,
+//               busiest first (cpu is a share of one core, 0 to 100 or
+//               more); an empty list if there is none
 
-let current = { files: [] };
+let current = { files: [], procs: [] };
 
 // 10737418240 -> "10.0G". Same rounding as the human helper in bin/_lib.sh.
 export function sizeText(bytes) {
@@ -23,7 +26,7 @@ export function sizeText(bytes) {
 
 // Turn the lines of the data section into a facts object.
 export function parseFacts(lines) {
-  const out = { files: [] };
+  const out = { files: [], procs: [] };
   lines.forEach((line) => {
     const eq = line.indexOf("=");
     if (eq < 1) return;
@@ -36,13 +39,19 @@ export function parseFacts(lines) {
       const bytes = parseInt(value.slice(0, tab), 10);
       const name = value.slice(tab + 1);
       if (tab > 0 && bytes > 0 && name) out.files.push({ name, bytes, size: sizeText(bytes) });
+    } else if (key === "proc") {
+      const tab = value.indexOf("\t");
+      const cpu = parseFloat(value.slice(0, tab));
+      const name = value.slice(tab + 1).trim();
+      if (tab > 0 && !isNaN(cpu) && name) out.procs.push({ name, cpu });
     }
   });
   return out;
 }
 
 export function setFacts(facts) {
-  current = facts && facts.files ? facts : { files: [] };
+  current = facts && facts.files ? facts : { files: [], procs: [] };
+  if (!current.procs) current.procs = [];
 }
 
 export function facts() {
