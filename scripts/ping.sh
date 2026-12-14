@@ -8,7 +8,7 @@ SPARK=22
 
 # One probe per refresh against the default gateway (pure LAN/Wi-Fi health) and
 # one off-network. Kept to a single packet with a short deadline so a dead link
-# costs a second, not a stalled geeklet.
+# costs a second, not a stalled panel.
 gw=$(route -n get default 2>/dev/null | sed -n 's/.*gateway: *//p' | head -1)
 
 probe() {  # probe <host> -> rtt ms, or empty

@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Text for the five info panels in the fourth desktop column (the Übersicht
-# widget arcade.jsx). Each panel starts with a marker line "@@ name", then a
+# Text for the five info panels in the fourth desktop column (drawn by
+# web/column.js). Each panel starts with a marker line "@@ name", then a
 # title line written as LABEL<tab>VALUE, then the body lines.
 #
-# The body uses the same helpers as the GeekTool scripts, so it lines up with
+# The body uses the same helpers as the panel scripts, so it lines up with
 # them character for character.
 
 WIDTH=50
@@ -111,11 +111,11 @@ print -- "$rows"
 
 # ----------------------------------------------------------------- DATA ----
 # Facts about this Mac for the games. This part is not shown on the desktop.
-# Everything here is read from files the GeekTool scripts have already
+# Everything here is read from files the panel scripts have already
 # saved, so it costs almost nothing. A fact that cannot be read is left out.
 print -- '@@ data'
 
-# Weather right now: rain, sun or other (from the weather geeklet's file).
+# Weather right now: rain, sun or other (from the weather panel's file).
 wttr=${TMPDIR:-/tmp}/geeklet-wttr.json
 if [[ -s $wttr ]]; then
   desc=$(/usr/bin/jq -r '.current_condition[0].weatherDesc[0].value // empty' "$wttr" 2>/dev/null)
@@ -136,7 +136,7 @@ load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print $2}')
 cores=$(sysctl -n hw.ncpu 2>/dev/null)
 [[ -n $load && -n $cores ]] && printf 'busy=%.2f\n' $(( load / cores ))
 
-# The ten largest files (from the Big Files geeklet's file): size, then name.
+# The ten largest files (from the Big Files panel's file): size, then name.
 big=${TMPDIR:-/tmp}/geeklet-bigfiles.txt
 if [[ -s $big ]]; then
   head -10 "$big" | while IFS=$'\t' read -r bytes file_path; do

@@ -13,7 +13,7 @@ osest=$(print -- "$raw" | grep -oE '[0-9]+:[0-9]+ remaining' | cut -d' ' -f1)
 # badly after a load change. InstantAmperage is an unsigned 64-bit field that
 # wraps for negative (discharging) values, hence the 2**64 correction.
 #
-# Uses /usr/bin/python3 explicitly: GeekTool runs commands with a minimal PATH
+# Uses /usr/bin/python3 explicitly: the app runs commands with a minimal PATH
 # that does not include /usr/local/bin, and the arithmetic needs big ints that
 # awk's doubles cannot represent precisely.
 calc=$(/usr/bin/python3 -c "

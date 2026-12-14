@@ -70,7 +70,10 @@ let pull = null;         // while the mouse has hold of the house: { from, a0, d
 let turns = [];          // when the pointer last turned sharply about (for shaking riders off)
 let greetAt = 0;         // when they may next wave at a visiting pointer
 let houseSeen = null;    // where the house was when it last hung straight
-let playAt = { tickle: 0, five: 0, duck: 0 };   // when each little game may next happen
+let playAt = { tickle: 0, five: 0, duck: 0, bounce: 0, spin: 0 };   // when each little game may next happen
+let hover = { id: null, since: 0 };             // which sleeper the pointer is resting on, and since when
+let circle = { id: null, sum: 0, last: 0, at: 0, from: 0 };   // how far round one of them the pointer has gone
+const ROUND = Math.PI * 3;                      // one and a half times round makes it dizzy
 let rocked = 0;          // for how many seconds the house has been rocked gently
 let rockPause = 0;       // and for how long it has hung still since
 
@@ -83,7 +86,7 @@ let rockPause = 0;       // and for how long it has hung still since
 // they raid now and then as they always did.
 const ANGRY = -3, FRIENDLY = 3;
 const KIND = { ride: 1, thanks: 1, tickle: 1, five: 1, lull: 2, caught: 2, setDown: 1 };
-const UNKIND = { tipped: -3, shaken: -2, thrown: -2, swoop: -1, putBack: -1 };
+const UNKIND = { tipped: -3, shaken: -2, thrown: -2, swoop: -1, putBack: -1, bowled: -1 };
 const REVENGE_MS = 15000;            // an angry crew plans within this long
 const CALM_S = 180;                  // one point of mood fades in this many seconds
 const VISIT_MS = 45000;              // how long a friendly visit lasts
@@ -169,8 +172,8 @@ const inRooms = (p) => !!p && p.x >= LEFT && p.x <= RIGHT && p.y >= ROOF && p.y 
 // below it, and more than 0 for a house swung clockwise.
 const roundNail = (px, py, h) => (-Math.atan2(px - (h.left + NAIL.x), py - (h.top + NAIL.y)) * 180) / Math.PI;
 
-// Everything they can stand on: the GeekTool widgets (from the map the
-// layout script wrote), the panels and clock in this column, and the house.
+// Everything they can stand on: the plain text panels (from the map in
+// desktop-map.js), the panels and clock in this column, and the house.
 function measure() {
   if (measureFn) return measureFn();
   const rects = DESKTOP_MAP.slice();
@@ -419,6 +422,27 @@ function stepPlay(now, dt) {
   if (!inRooms(p)) return;
   const moving = now - (M.movedAt || 0) < 300, fast = pointerSpeed(now);
   const over = houseRules.memberAt(home, p.x, p.y);
+  // Resting on one that is asleep: it wakes up.
+  if (over && houseRules.asleep(home, over)) {
+    if (hover.id !== over) hover = { id: over, since: now };
+    else if (now - hover.since >= 800 && houseRules.wake(home, over, now)) { hover = { id: null, since: 0 }; greetAt = Math.max(greetAt, now + 3000); }      // (no wave on top of its "huh?")
+    return;
+  }
+  hover.id = null;
+  // Flicked upward through one of them: it bounces.
+  if (over && moving && (M.vy || 0) < -500 && fast < 1800 && now >= playAt.bounce) { if (houseRules.bounce(home, over, now)) { playAt.bounce = now + 1200; turns = []; greetAt = Math.max(greetAt, now + 2000); } return; }
+  // Round and round one of them: it gets dizzy.
+  const by = over ? null : houseRules.nearest(home, p.x, p.y, 50);
+  if (by) {
+    const mb = home.members[by], angle = Math.atan2(p.y - (mb.y - 25), p.x - mb.x);
+    if (circle.id !== by || now - circle.at > 400 || now - circle.from > 6000) circle = { id: by, sum: 0, last: angle, at: now, from: now };
+    else {
+      let d = angle - circle.last;
+      if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+      circle.sum += d; circle.last = angle; circle.at = now;
+      if (Math.abs(circle.sum) >= ROUND && now >= playAt.spin) { circle.sum = 0; circle.from = now; if (houseRules.spin(home, by, now)) { playAt.spin = now + 3000; greetAt = Math.max(greetAt, now + 4000); } return; }
+    }
+  }
   // Wiggled over one of them: tickled.
   if (over && turns.length >= 3 && now >= playAt.tickle) { if (houseRules.tickle(home, over, now)) { playAt.tickle = now + 1500; turns = []; feel(KIND.tickle, now); } return; }
   // Swooping in fast: they duck.
@@ -427,7 +451,33 @@ function stepPlay(now, dt) {
   if (!moving && now - M.movedAt > 600 && now >= playAt.five) { if (houseRules.highFive(home, p.x, p.y, now)) { playAt.five = now + 4000; feel(KIND.five, now); } return; }
   // Drawn slowly along a floor: they run after it.
   const floor = p.y < UPPER ? 1 : 0, line = houseRules.floorY(floor);
-  if (moving && !over && fast > 30 && fast < 700 && p.y >= line - 22 && p.y <= line + 4) houseRules.chase(home, p.x, floor, now);
+  if (moving && !over && fast > 30 && fast < 700 && p.y >= line - 22 && p.y <= line + 4 && !(by && Math.abs(circle.sum) > 0.6)) houseRules.chase(home, p.x, floor, now);
+}
+
+// Those outside, standing on something: a pointer that sweeps through one
+// knocks it flat, and one the user took out waves at a pointer that stops by it.
+function stepOutside(now) {
+  if (drag || now - M.seenAt > 1500) return;
+  Object.keys(out).forEach((id) => {
+    const m = out[id], st = m.st;
+    if (m.ride || st.held || st.ledge === undefined || (st.step && st.step.type !== "walk" && st.step.type !== "idle")) return;
+    const far = Math.hypot(M.x - st.x, M.y - (st.y - 26));
+    if (far < 18 && Math.abs(M.vx || 0) > 900 && now - (M.movedAt || 0) < 150 && now >= (m.bowlAt || 0)) {
+      man.begin(st, { type: "land", hard: true, for: 2.4, say: "oof" });
+      st.queue = [];
+      m.bowlAt = now + 4000;
+      S.bowled = (S.bowled || 0) + 1;
+      feel(UNKIND.bowled, now);
+      note("bowled over");
+      return;
+    }
+    if (m.guest && !m.friend && !m.homeward && far >= 18 && far < 48 && now - (M.movedAt || 0) > 700 && now >= (m.waveAt || 0)) {
+      st.step = null; st.queue = [{ type: "idle", pose: "wave", for: 1.4 }];
+      st.facing = M.x >= st.x ? 1 : -1;
+      st.say = "hi!"; st.sayFor = 1.2;
+      m.waveAt = now + 6000;
+    }
+  });
 }
 
 // One that is falling grabs the pointer if the pointer gets under it in time.
@@ -660,6 +710,7 @@ function tick() {
   }
   stepRides(now);
   stepCatch(now);
+  stepOutside(now);
   // Life indoors only goes on while the house can be seen.
   if (house.shown()) {
     // Tipped far enough, those inside lose their footing.
@@ -744,7 +795,9 @@ export const crew = {
     drag = null;
     pull = null;
     swing = { a: 0, w: 0 };
-    playAt = { tickle: 0, five: 0, duck: 0 };
+    playAt = { tickle: 0, five: 0, duck: 0, bounce: 0, spin: 0 };
+    hover = { id: null, since: 0 };
+    circle = { id: null, sum: 0, last: 0, at: 0, from: 0 };
     rocked = 0;
     turns = [];
     greetAt = now + 5000;

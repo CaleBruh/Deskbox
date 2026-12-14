@@ -16,8 +16,8 @@ export const IDLE_MS = 2 * 60 * 1000;
 // ---- pausing when you leave the desktop
 //
 // While a game is open, the shell asks macOS once a second which app is in
-// front. If it is the desktop (Finder, or Übersicht itself after a click
-// on the widget) the game runs. If it is anything else, such as a browser,
+// front. If it is the desktop (Finder, or this app itself after a click
+// on the column) the game runs. If it is anything else, such as a browser,
 // the game is paused, and it carries on when the desktop is in front again.
 // The question is one small command that takes about a hundredth of a
 // second, and it is only asked while a game is open.
@@ -198,8 +198,8 @@ export function initShell(close) {
   window.addEventListener("blur", onBlur);
   window.addEventListener("focus", onFocus);
 
-  // When Übersicht reloads the widget (after a file is edited), the old copy
-  // is thrown away without warning. Clean up after it here.
+  // When the page is loaded again, the old copy is thrown away without
+  // warning. Clean up after it here.
   if (window.__arcadeStop) window.__arcadeStop();
   window.__arcadeStop = () => {
     window.removeEventListener("keydown", onKeyDown);

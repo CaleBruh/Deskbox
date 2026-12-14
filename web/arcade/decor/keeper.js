@@ -104,8 +104,8 @@ function toCage(c, x, y) {
   return { x: dx * cs + dy * sn, y: -dx * sn + dy * cs };
 }
 
-// Everything he can stand on: the GeekTool widgets (from the map the layout
-// script wrote), the panels and clock in this column (measured on the
+// Everything he can stand on: the plain text panels (from the map in
+// desktop-map.js), the panels and clock in this column (measured on the
 // page), and the cage while it is upright and in its place.
 function measure() {
   if (measureFn) return measureFn();

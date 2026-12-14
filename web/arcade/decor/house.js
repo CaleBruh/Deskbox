@@ -97,6 +97,9 @@ const ACTS = {
   duck: { pose: "crouch", time: [1.1, 1.1] },              // the pointer swooped in
   chase: { pose: "cheer", time: [0.7, 0.7], run: true },   // running after the pointer
   lulled: { pose: "sleep", time: [7, 7] },                 // rocked to sleep
+  // A second batch (15 Dec 2026, "Add more interactions").
+  woken: { pose: "think", time: [1.6, 1.6] },              // the pointer woke it
+  dizzy: { pose: "dizzy", time: [2.6, 2.6] },              // the pointer went round and round it
 };
 const COMMON = ["stand", "sit", "wave", "wander", "nap", "window"];
 
@@ -783,7 +786,7 @@ function chase(home, x, floor, now) {
   let n = 0;
   freeOnes(home).forEach((id) => {
     const m = home.members[id];
-    if (m.floor !== floor || ACTS[m.act].onBed || ["giggle", "five", "duck", "jump"].indexOf(m.act) >= 0) return;
+    if (m.floor !== floor || ACTS[m.act].onBed || ["giggle", "five", "duck", "jump", "dizzy", "woken", "lulled"].indexOf(m.act) >= 0) return;
     if (m.act !== "chase") { m.say = n === 0 ? "get it!" : ""; m.t = 0; }
     m.act = "chase"; m.tfloor = floor; m.lapsLeft = 0; m.span = ACTS.chase.time[0];
     m.tx = clamp(x + (m.x < x ? -10 - 12 * n : 10 + 12 * n), ROOM_L, ROOM_R);
@@ -799,6 +802,37 @@ function lull(home, now) {
   const free = freeOnes(home).filter((id) => home.members[id].act !== "lulled" && !ACTS[home.members[id].act].onBed);
   free.forEach((id, k) => react(home.members[id], "lulled", now, k % 2 ? "z" : "zz"));
   return free.length;
+}
+
+// Is this one asleep (rocked to sleep, or having a nap)?
+const asleep = (home, id) => { const m = home.members[id]; return !!m && inside(home).indexOf(id) >= 0 && (m.act === "lulled" || (m.act === "nap" && m.phase === "do")); };
+
+// The pointer rests on one that is asleep: it wakes up.
+function wake(home, id, now) {
+  if (!isFree(home, id) || !asleep(home, id)) return false;
+  react(home.members[id], "woken", now, "huh?");
+  return true;
+}
+
+// The pointer flicks upward through one of them: up it goes.
+function bounce(home, id, now) {
+  if (!isFree(home, id) || asleep(home, id) || home.members[id].act === "jump") return false;
+  react(home.members[id], "jump", now, "boing!");
+  return true;
+}
+
+// The pointer goes round and round one of them: it turns to watch, and is dizzy.
+function spin(home, id, now) {
+  if (!isFree(home, id) || asleep(home, id)) return false;
+  react(home.members[id], "dizzy", now, "whoa");
+  return true;
+}
+
+// The free one whose middle is nearest this place, if any is within reach.
+function nearest(home, x, y, reach) {
+  let best = null, gap = reach;
+  freeOnes(home).forEach((id) => { const m = home.members[id], far = Math.hypot(x - m.x, y - (m.y - 25)); if (far < gap) { gap = far; best = id; } });
+  return best;
 }
 
 // Is this place in the house on the hatch in the roof (or its lid)?
@@ -818,7 +852,7 @@ function lock(home, shut, now) {
 // free and on that floor turns to it and waves. Gives who, or null.
 function greet(home, x, floor, now) {
   let best = null, gap = Infinity;
-  freeOnes(home).forEach((id) => { const m = home.members[id]; if (m.floor === floor && !ACTS[m.act].onBed && Math.abs(m.x - x) < gap) { gap = Math.abs(m.x - x); best = id; } });
+  freeOnes(home).forEach((id) => { const m = home.members[id]; if (m.floor === floor && !ACTS[m.act].onBed && ["lulled", "woken", "dizzy"].indexOf(m.act) < 0 && Math.abs(m.x - x) < gap) { gap = Math.abs(m.x - x); best = id; } });      // (nobody waves in their sleep)
   if (!best) return null;
   const m = home.members[best];
   m.act = "wave"; m.phase = "do"; m.t = 0; m.span = 2; m.until = now + 2000; m.say = "hi!"; m.facing = x >= m.x ? 1 : -1;
@@ -1088,7 +1122,7 @@ export const houseRules = {
   floorY, newMember, newHome, inside, choose, begin, moveToward, stepMember, startPlan, stepHome, comeIn, viewOf, houseSvg, propSvg, svg,
   freeOnes, startGroup, endGroup, stepGroup, groupSvg,
   houseGrid, ropeRows, propText, groupText, textOf, rowAt, colOf,
-  SPILL_AT, SETTLE_AT, HEAP, tip, memberAt, takeOut, startle, greet, react, tickle, highFive, duck, chase, lull, onHatch, lock,
+  SPILL_AT, SETTLE_AT, HEAP, tip, memberAt, takeOut, startle, greet, react, tickle, highFive, duck, chase, lull, onHatch, lock, asleep, wake, bounce, spin, nearest,
 };
 
 // ---------------------------------------------------------------- the page

@@ -1,6 +1,6 @@
-// Reading and writing small files in the project's "saves" folder.
+// Reading and writing small files in the app's "saves" folder.
 //
-// A widget cannot touch files directly; it has to ask Übersicht to run a
+// The page cannot touch files directly; it has to ask the app to run a
 // shell command. That is risky if the text being saved ends up inside the
 // command, because text can be made to look like a command. So the text is
 // first turned into base64, which is only letters, digits, + / and =, and
@@ -35,7 +35,7 @@ export function readFile(name) {
   return run('cat "' + DIR + "/" + name + '" 2>/dev/null || true');
 }
 
-// The real weather, for the Lemonade Stand game. The Weather geeklet on
+// The real weather, for the Lemonade Stand game. The Weather panel on
 // this desktop already fetches it every 15 minutes and keeps it in a file;
 // this only reads that file, so the game makes no requests of its own.
 // Gives one line: temperature in F, a weather code, and a few words, with

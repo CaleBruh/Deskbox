@@ -1,7 +1,7 @@
 // Moving the real mouse pointer.
 //
-// A widget cannot move the pointer itself, so it asks Übersicht to run the
-// small script mouse_helper.py in the project folder. Only whole numbers
+// The page cannot move the pointer itself, so it asks the app to run the
+// small script mouse_helper.py in the scripts folder. Only whole numbers
 // are ever put into the command, so nothing else can be slipped into it.
 //
 // The script does nothing if the pointer is not near where we say it is,

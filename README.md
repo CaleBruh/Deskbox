@@ -10,13 +10,15 @@ live their own lives, and whom you can pick up, give rides to and tip over.
 
 This is an early version. See "What is not done yet" below.
 
+The widgets were first made for GeekTool and Übersicht. Deskbox was written
+so that they need neither.
+
 ## Build and run
 
 You need Apple's Command Line Tools (for `swiftc`). No admin password is
 needed and nothing is installed outside this folder.
 
 ```
-python3 sync_web.py
 ./build.sh
 open build/Deskbox.app
 ```
@@ -68,11 +70,6 @@ zsh tests/run.sh
 This needs `node`. It loads the code in `web/` into a stand-in for the
 browser and tries the games, the decorations and the column: about two
 thousand checks. It needs no browser and does not start the app.
-
-## What is not done yet
-
-- The games and decorations are still edited in another folder and copied
-  in, with their checks, by `sync_web.py`.
 
 ## Licence
 

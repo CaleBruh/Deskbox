@@ -59,7 +59,7 @@ print('  %-10s %10s   %s %+6.2f%%  %s' % (name, val, arrow, pct, spark))
 }
 
 # Serve cache unless stale; a failed refresh keeps the previous numbers rather
-# than blanking the geeklet.
+# than blanking the panel.
 if [[ ! -f $CACHE ]] || (( $(date +%s) - $(stat -f %m "$CACHE") > MAXAGE )); then
   out=$(render)
   [[ -n $out ]] && print -- "$out" > "$CACHE"

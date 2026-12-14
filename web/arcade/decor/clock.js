@@ -4,9 +4,8 @@
 // style as the other clocks on this desktop. It is only for looking at:
 // there is nothing to click.
 //
-// (The first clock here was a round wall clock with hands. The user asked
-// for big numbers instead. The old one is kept in
-// ~/Desktop/Geektool/backup/2026-12-13-before-big-clock/.)
+// (The first clock here was a round wall clock with hands. Big numbers
+// were asked for instead.)
 import { GAME_W } from "../config.js";
 
 const LINE = 13;                     // one row of desktop text, in points

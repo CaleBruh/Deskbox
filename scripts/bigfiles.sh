@@ -8,7 +8,7 @@ MAXAGE=21600   # 6h, same reasoning as storage.sh
 
 # Same deal as storage.sh: the scan is far too expensive to run inline on a
 # machine already fighting for battery, so it is detached and niced and the
-# geeklet always renders whatever the last pass produced.
+# panel always renders whatever the last pass produced.
 if [[ ! -f $CACHE ]] || (( $(date +%s) - $(stat -f %m "$CACHE") > MAXAGE )); then
   if mkdir "$LOCK" 2>/dev/null; then
     (

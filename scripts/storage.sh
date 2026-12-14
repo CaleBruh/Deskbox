@@ -8,7 +8,7 @@ MAXAGE=21600   # 6h: a du sweep of $HOME is far too expensive to run often
 
 # A full du of $HOME takes tens of seconds and pins a core — exactly the kind of
 # background churn that is draining this machine. So the scan NEVER runs inline:
-# the geeklet always renders the existing cache immediately, and a stale cache
+# the panel always renders the existing cache immediately, and a stale cache
 # triggers a detached, niced rescan that updates the file for the next refresh.
 if [[ ! -f $CACHE ]] || (( $(date +%s) - $(stat -f %m "$CACHE") > MAXAGE )); then
   if mkdir "$LOCK" 2>/dev/null; then

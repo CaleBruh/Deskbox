@@ -16,7 +16,7 @@ WTTR_CACHE=${TMPDIR:-/tmp}/geeklet-wttr.json
 WTTR_MAXAGE=900   # wttr.in rate-limits; 15 min is plenty for a forecast
 
 # Refresh only when stale. A failed fetch leaves the previous cache in place,
-# so the geeklet shows slightly old data rather than blanking.
+# so the panel shows slightly old data rather than blanking.
 wttr_fetch() {
   [[ -f $WTTR_CACHE ]] && \
     (( $(date +%s) - $(stat -f %m "$WTTR_CACHE") <= WTTR_MAXAGE )) && return 0

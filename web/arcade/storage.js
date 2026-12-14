@@ -1,11 +1,11 @@
 // Saving and loading for the games.
 //
 // Saves are kept in two places:
-//   1. The browser storage that Übersicht gives its widgets. This is what
-//      the games read and write, because it is instant.
-//   2. A copy in ~/Desktop/Geektool/saves/arcade-saves.json. If Übersicht is
-//      ever reinstalled and its storage is wiped, the saves are brought
-//      back from this file.
+//   1. The browser storage the app's page has. This is what the games
+//      read and write, because it is instant.
+//   2. A copy in arcade-saves.json in the app's "saves" folder. If the
+//      page's storage is ever wiped, the saves are brought back from
+//      this file.
 import { writeFile, readFile } from "./files.js";
 
 const FILE = "arcade-saves.json";

@@ -7,7 +7,7 @@
 // is sold for coins. Coins buy more plots, better soil, a market stall, a
 // sprinkler, and new kinds of seed.
 //
-// If it is raining outside (the game reads the weather the Weather geeklet
+// If it is raining outside (the game reads the weather the Weather panel
 // on this desktop already keeps), the rain waters the field.
 //
 // The first half of this file is the rules: plain sums with no drawing, so

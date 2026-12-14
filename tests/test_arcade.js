@@ -162,7 +162,7 @@ const tick = () => new Promise((r) => setImmediate(r));
   check("closes at 2 minutes", P.checkIdle(1000000 + P.IDLE_MS) === true && state.open === null);
   store.numberRecallBest_v1 = "4"; // something to back up
   commands.length = 0;
-  ref1(null); // what Übersicht does when the game box is removed
+  ref1(null); // what happens when the game box is removed
   await tick();
   check("closing removes the game from the page", el1.children.length === 0);
   check("closing writes the save backup", commands.some((c) => /base64 -D/.test(c)) && /numberRecallBest_v1/.test(files["arcade-saves.json"] || ""));
@@ -2370,7 +2370,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       // The real desktop, as the layout script mapped it.
       const MAP = P.decorParts.DESKTOP_MAP, real = MR.makeWorld(MAP, P.decorParts.DESKTOP_FLOOR, 1710);
       const fromFloor = MR.reachable(real, null);
-      check("the map of the desktop lists the 18 GeekTool widgets", MAP.length === 18 && MAP.every((r) => /^g:/.test(r.id) && r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 55 && r.y + r.h <= 1015) && P.decorParts.DESKTOP_FLOOR === 1015);
+      check("the map of the desktop lists the 18 plain text panels", MAP.length === 18 && MAP.every((r) => /^g:/.test(r.id) && r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 55 && r.y + r.h <= 1015) && P.decorParts.DESKTOP_FLOOR === 1015);
       check("from the floor he can get to every one of them", MAP.every((r) => fromFloor.has(r.id)), MAP.filter((r) => !fromFloor.has(r.id)).map((r) => r.id).join());
       st = MR.newState(600, 900); let bad = 0; const seenLedges = new Set();
       for (let i = 0; i < 36000; i++) { MR.step(real, st, 0.1, rngM); if (!isFinite(st.x) || !isFinite(st.y) || st.y > 1015.01 || st.y < 0 || st.x < 0 || st.x > 1710) bad++; if (st.ledge !== undefined) seenLedges.add(st.ledge); }
@@ -4700,10 +4700,10 @@ const tick = () => new Promise((r) => setImmediate(r));
       const heads = () => (srow(6).slice(33).match(/ o /g) || []).length;
       check("it is 18 rows of 50", SG.rows === 18 && sall().every((x) => x.length === 50));
       const ask = commands.slice(asked).filter((c) => c.indexOf("geeklet-wttr.json") > 0);
-      check("it asks for the weather by reading the Weather geeklet's own file, with a fixed command", ask.length === 1 && ask[0].indexOf("/usr/bin/jq -r ") === 0 && ask[0].indexOf("${TMPDIR:-/tmp}/geeklet-wttr.json") > 0 && ask[0].indexOf("curl") < 0 && ask[0].indexOf("http") < 0);
+      check("it asks for the weather by reading the Weather panel's own file, with a fixed command", ask.length === 1 && ask[0].indexOf("/usr/bin/jq -r ") === 0 && ask[0].indexOf("${TMPDIR:-/tmp}/geeklet-wttr.json") > 0 && ask[0].indexOf("curl") < 0 && ask[0].indexOf("http") < 0);
       check("until the weather arrives it is made up, and says so", /\(made up\)$/.test(srow(8).slice(0, 17).trim()) && SG.report().weatherFrom === "not asked yet" && /^LEMONADE STAND +\$0\.00$/.test(srow(0)) && srow(1).trim() === "cardboard box. next: table and jug at $100");
       SG.weatherIs("75\t113\tSunny");
-      check("then the real weather is shown: the sun, a few words and the temperature", srow(4).slice(1, 8).trim().indexOf("O") >= 0 && slook(4, 4) === "#ffd84d" && srow(7).slice(0, 17).trim() === "sunny" && srow(8).slice(0, 17).trim() === "75°F" && SG.report().weatherFrom === "the Weather geeklet's file" && SG.report().weather.temp === 75);
+      check("then the real weather is shown: the sun, a few words and the temperature", srow(4).slice(1, 8).trim().indexOf("O") >= 0 && slook(4, 4) === "#ffd84d" && srow(7).slice(0, 17).trim() === "sunny" && srow(8).slice(0, 17).trim() === "75°F" && SG.report().weatherFrom === "the Weather panel's file" && SG.report().weather.temp === 75);
       check("the stand's sign says what it sells and the price", srow(5).slice(17, 31) === "|  LEMONADE  |" && srow(6).slice(17, 31) === "|   $1.00    |" && slook(21, 5) === "#ffe55c" && srow(8).slice(17, 31) === " ||        || ");
       check("it says how many pass, what share buy and how many you can serve", srow(10).trim() === "32 pass an hour, 51% buy; you can serve 20" && srow(9).trim() === "today: 0 cups, $0.00" && srow(11).trim() === "");
       check("people wait at the stand: more of them the busier it is", heads() === 2 && srow(7).slice(33).indexOf("|") > 0);
@@ -4974,7 +4974,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       check("four empty plots are drawn, the first chosen, with room marked for twelve more", srow(5).slice(1, 7) === "[....]" && srow(5).slice(7, 25) === " ....  ....  .... " && (srow(5).match(/\.\.\.\./g) || []).length === 8 && (srow(8).match(/\.\.\.\./g) || []).length === 8 && srow(3).trim() === "" && srow(4).trim() === "");
       check("under the field: the plot, the seed, and what to do", srow(9).trim() === "this plot is empty" && /^seed: < Cress > +10 min, costs 1, sells 4$/.test(srow(10)) && srow(11).trim() === "4 plots are empty. press A to sow them all");
       check("the list has five things to buy", /^1 two more plots you have 4 of 16 +20$/.test(srow(13)) && /^2 better soil    grows 10% faster    x0 +50$/.test(srow(14)) && /^3 market stall   sells for 15% more  x0 +80$/.test(srow(15)) && /^4 sprinkler      always watered +300$/.test(srow(16)) && /^5 new seeds      next: radish +15$/.test(srow(17)));
-      check("it asks for the weather by reading the Weather geeklet's own file", commands.slice(asked).filter((c) => c.indexOf("geeklet-wttr.json") > 0 && c.indexOf("curl") < 0).length === 1);
+      check("it asks for the weather by reading the Weather panel's own file", commands.slice(asked).filter((c) => c.indexOf("geeklet-wttr.json") > 0 && c.indexOf("curl") < 0).length === 1);
       SG.key("space");
       check("Space sows the chosen plot: a seed in wet soil", !!SS().field[0] && SS().coins === 7 && srow(11).trim() === "cress sown. ripe in 10 min" && srow(4).slice(2, 6) === " .. " && srow(5).slice(1, 7) === "[~~~~]" && slook(3, 5) === "#6fb6ff" && srow(9).trim() === "this plot: cress, ripe in 10 min, watered");
       SG.key("a");
@@ -6184,6 +6184,82 @@ const tick = () => new Promise((r) => setImmediate(r));
       P.walkerHost(null); P.decorHost(null);
     }
 
+    // ---- A second batch of ways to play
+    section("Playing with the crew: waking, bouncing, spinning, waving, bowling over");
+    {
+      const CR = P.decorParts.crew, HS = P.decorParts.house, HR = HS.rules;
+      let t = 6e6;
+      const h1 = HR.newHome(), ids = HR.inside(h1), a1 = ids[0], m1 = h1.members[a1];
+      check("one that is awake cannot be woken", HR.asleep(h1, a1) === false && HR.wake(h1, a1, t) === false);
+      HR.lull(h1, t);
+      check("a sleeper the pointer rests on wakes with a start", HR.asleep(h1, a1) === true && HR.wake(h1, a1, t) === true && m1.act === "woken" && m1.say === "huh?" && HR.viewOf(m1, t).pose === "think" && HR.asleep(h1, a1) === false);
+      check("a sleeper does not bounce or spin", HR.bounce(h1, ids[1], t) === false && HR.spin(h1, ids[1], t) === false);
+      const h2 = HR.newHome(), m2 = h2.members[a1];
+      check("flicked upward, one bounces", HR.bounce(h2, a1, t) === true && m2.act === "jump" && m2.say === "boing!" && HR.bounce(h2, a1, t) === false);
+      const h3 = HR.newHome(), m3 = h3.members[a1];
+      check("circled, one is dizzy", HR.spin(h3, a1, t) === true && m3.act === "dizzy" && m3.say === "whoa" && HR.viewOf(m3, t).pose === "dizzy" && HR.textOf(h3, t).indexOf("whoa") > 0);
+      check("the nearest one is found by its middle, within reach only", HR.nearest(h3, m3.x + 20, m3.y - 25, 50) !== null && HR.nearest(h3, -400, -400, 50) === null);
+
+      delete store.stickCrew_v1;
+      const droot = makeEl("div"), layer = makeEl("div");
+      P.decorHost(droot); droot.children[2].children[0].rect = { left: 1121, top: 725, width: 332, height: 143 };
+      P.walkerHost(layer);
+      const hbox = droot.children[2];
+      const peek = () => CR.peek(), run = (ms) => { for (let x = 0; x < ms; x += 50) { now += 50; CR.tick(); } };
+      const move = (x, y, buttons) => CR.pointer({ type: "mousemove", clientX: x, clientY: y, buttons: buttons || 0 });
+      const inIds = () => HR.inside(peek().home), mem = (id) => peek().home.members[id];
+      const page = (x, y) => { const r = (peek().tilt(now) * Math.PI) / 180, vx = x - HR.NAIL.x, vy = y - HR.NAIL.y; return [1121 + HR.NAIL.x + vx * Math.cos(r) - vy * Math.sin(r), 725 + HR.NAIL.y + vx * Math.sin(r) + vy * Math.cos(r)]; };
+      const settle = (id) => { const m = mem(id); m.act = "stand"; m.phase = "do"; m.stair = null; m.order = null; m.y = HR.floorY(m.floor); m.until = now + 60000; return m; };
+      // (Each on its own, well apart, so the pointer is plainly at one of them.)
+      const apart = () => { inIds().forEach((id, k) => { const m = settle(id); m.floor = k < 2 ? 0 : 1; m.y = HR.floorY(m.floor); m.x = k % 2 ? 250 : 70; }); };
+      peek().S.nextPlanAt = now + 9e7; peek().home.nextGroupAt = now + 9e7; peek().S.locked = true;
+      run(6000);
+      const before = commands.length;
+      // Wake.
+      apart();
+      const w = inIds()[0];
+      HR.lull(peek().home, now);
+      for (let i = 0; i < 12; i++) { now += 100; const [x, y] = page(mem(w).x, mem(w).y - 20); move(x, y); CR.tick(); }
+      check("resting the pointer on a sleeper wakes it, and only it", mem(w).act === "woken" && mem(w).say === "huh?" && inIds().filter((id) => mem(id).act === "lulled").length === 3, inIds().map((id) => mem(id).act).join());
+      // Bounce.
+      run(9000); apart();
+      const b = inIds()[1], mb = mem(b);
+      [35, 5, -25, -55].forEach((dy) => { now += 40; const [x, y] = page(mb.x, mb.y + dy); move(x, y); });
+      CR.tick();
+      check("flicking the pointer up through one makes it bounce", mem(b).act === "jump" && mem(b).say === "boing!", mem(b).act + " " + mem(b).say);
+      // Spin.
+      run(4000); apart();
+      const c = inIds()[2], mc = mem(c), cx0 = mc.x, cy0 = mc.y;
+      for (let i = 0; i < 44 && mem(c).act !== "dizzy"; i++) { now += 50; const g = (i * 18 * Math.PI) / 180, [x, y] = page(cx0 + 34 * Math.cos(g), cy0 - 28 + 20 * Math.sin(g)); move(x, y); CR.tick(); }
+      check("going round and round one makes it dizzy", mem(c).act === "dizzy" && mem(c).say === "whoa" && Math.abs(mem(c).x - cx0) < 25, mem(c).act + " " + Math.round(mem(c).x - cx0));
+      check("and none of the others", inIds().filter((id) => mem(id).act === "dizzy").length === 1);
+      // Outside: take one out, set it down gently, then stop the pointer beside it.
+      run(4000); apart();
+      const d = inIds()[0], [dx, dy] = page(mem(d).x, mem(d).y - 20);
+      hbox.listeners.mousedown({ clientX: dx, clientY: dy, preventDefault() {} });
+      const who = Object.keys(peek().out)[0];
+      for (let i = 1; i <= 30; i++) { now += 100; move(dx - i * 20, dy); }
+      now += 500; move(dx - 600, dy, 1); now += 100; CR.pointer({ type: "mouseup", clientX: dx - 600, clientY: dy, buttons: 0 });
+      const st = peek().out[who].st;
+      for (let i = 0; i < 200 && !(st.ledge !== undefined && (!st.step || st.step.type === "walk" || st.step.type === "idle")); i++) { now += 50; CR.tick(); }
+      const moodWas = peek().S.mood;
+      now += 100; move(st.x + 30, st.y - 26 - 39); now += 900; CR.tick();
+      check("one you have set down waves when the pointer stops beside it", st.say === "hi!" && st.facing === 1 && peek().out[who].guest === true, JSON.stringify([st.say, st.step, st.ledge]));
+      // Sweep the pointer through it.
+      run(1500);
+      for (let i = 0; i < 200 && !(st.ledge !== undefined && (!st.step || st.step.type === "walk" || st.step.type === "idle")); i++) { now += 50; CR.tick(); }
+      for (let i = -5; i <= 0; i++) { now += 20; move(st.x + i * 30, st.y - 26 - 39); }
+      CR.tick();
+      check("sweeping the pointer through one knocks it flat, and it does not like that", st.step && st.step.type === "land" && st.step.hard === true && st.say === "oof" && peek().S.bowled === 1 && peek().S.mood < moodWas - 0.9, JSON.stringify([st.step, st.say, peek().S.bowled]));
+      for (let i = -5; i <= 0; i++) { now += 20; move(st.x + i * 30, st.y - 26 - 39); }
+      CR.tick();
+      check("but not twice while it is down", peek().S.bowled === 1);
+      run(4000);
+      check("and it gets up again", !st.step || st.step.type !== "land");
+      check("none of this moves the real pointer either", commands.slice(before).filter((cmd) => /mouse_helper\.py/.test(cmd)).length === 0);
+      P.walkerHost(null); P.decorHost(null);
+    }
+
     Object.keys(store).forEach((k) => delete store[k]);
     vm.runInContext("Date.now = __realNow;", sandbox);
   }
@@ -6202,7 +6278,7 @@ const tick = () => new Promise((r) => setImmediate(r));
       return g.id === id && typeof g.title === "string" && !!g.rules && ["start", "stop", "pause", "resume", "key", "peek"].every((f) => typeof g[f] === "function");
     }));
 
-    // Click a panel's + and put its game on the page, as Übersicht does.
+    // Click a panel's + and put its game on the page, as the page does.
     // The first five panels open a menu with the original game first, so
     // Enter then starts that game.
     const mount = (i) => {

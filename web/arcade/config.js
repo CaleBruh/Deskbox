@@ -1,11 +1,10 @@
-// Settings shared by the fourth desktop column (arcade.jsx) and its games.
-// Files inside a folder named "lib" are not shown as widgets by Übersicht.
+// Settings shared by the fourth desktop column (column.js) and its games.
 
 // The project folder. Everything that needs the path reads it from here, so
 // if the folder is ever moved, this is the one line to change.
 export const PROJECT = ((typeof window !== "undefined" && window.__HOST) || {}).data || ".";     // the folder the app keeps its saves in
 
-// Text layout, copied from the GeekTool geeklets: Menlo 11, 13 px lines,
+// Text layout, the same as the plain text panels: Menlo 11, 13 px lines,
 // 50 characters per line.
 export const COLS = 50;
 export const RULE = "━".repeat(COLS);

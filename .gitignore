@@ -1,3 +1,8 @@
 build/
 .DS_Store
 __pycache__/
+
+# The step that copies the games in from the folder they were first made in.
+# It only makes sense on the Mac they were made on.
+sync_web.py
+sync_comments.txt

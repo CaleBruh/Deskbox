@@ -1,7 +1,7 @@
 // A small report about what the column looks like on the real desktop.
 //
-// The screen cannot be captured on this Mac, so the widget measures itself
-// and writes what it finds to ~/Desktop/Geektool/saves/arcade-report.json.
+// Where the screen cannot be captured, the column measures itself and
+// writes what it finds to arcade-report.json in the app's "saves" folder.
 // That file shows where the column is, how wide the text came out, whether
 // key presses arrive, and which game is open.
 import { writeFile } from "./files.js";

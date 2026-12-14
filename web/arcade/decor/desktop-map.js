@@ -1,7 +1,6 @@
-// Where the GeekTool widgets are on the screen, for the stickman to
-// climb on. Made by arrange_desktop.py: do not edit by hand. Run
-//   python3 ~/Desktop/Geektool/arrange_desktop.py map
-// to make it again after the widgets are moved.
+// Where the plain text panels are on the screen: textpanels.js puts them
+// there, and the crew climbs on them. x and y are measured from the top
+// left of the screen, in points. Change a line here to move a panel.
 export const DESKTOP_MAP = [
   { id: "g:CPU", x: 24, y: 55, w: 348, h: 120 },
   { id: "g:Memory", x: 24, y: 187, w: 348, h: 120 },

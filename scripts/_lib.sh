@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Shared helpers for the desktop geeklets.
+# Shared helpers for the desktop panels.
 # Minimal monochrome style: uppercase labels, right-aligned values,
-# hierarchy carried by character weight rather than colour (GeekTool
-# shell geeklets render a single colour per geeklet).
+# hierarchy carried by character weight rather than colour (a panel
+# is drawn in a single colour).
 
 # Scripts may set WIDTH before sourcing to get a wider column; the right-hand
 # stats stack leaves it at the default 34.

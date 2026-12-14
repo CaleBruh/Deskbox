@@ -4,7 +4,7 @@
 // is open from 8 in the morning to 8 at night, real time, and sells by
 // itself whether the game is open or not. How many people pass, and how
 // much they will pay, depends on the real weather outside: the game reads
-// the same weather the Weather geeklet on this desktop shows. On a hot day
+// the same weather the Weather panel on this desktop shows. On a hot day
 // everyone wants lemonade; in the cold the stand sells hot lemon instead;
 // in rain or snow hardly anyone comes by.
 //
@@ -37,7 +37,7 @@ const KINDS = {
   storm: { people: 0.2, words: "storm" },
   snow: { people: 0.35, words: "snow" },
 };
-// The weather codes the Weather geeklet's source uses, sorted into kinds.
+// The weather codes the Weather panel's source uses, sorted into kinds.
 const CODES = {
   sunny: [113], fair: [116], cloudy: [119, 122], fog: [143, 248, 260],
   rain: [176, 263, 266, 293, 296, 353, 281, 284, 311],
@@ -403,7 +403,7 @@ export const lemonadeStand = {
   weatherIs(text) {
     if (!screen || !S) return;
     const now = Date.now(), w = parseWeather(text);
-    view.source = w ? "the Weather geeklet's file" : "made up (the weather file could not be read)";
+    view.source = w ? "the Weather panel's file" : "made up (the weather file could not be read)";
     trade(S, now, weatherNow());              // settle up to now under the old weather first
     view.weather = w || madeUpWeather(dayKey(now));
     S.weather = { ...view.weather };
