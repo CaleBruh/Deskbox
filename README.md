@@ -8,7 +8,9 @@ switches, benchmarks). Each panel hides a menu of small games made of text.
 Under the panels are a big clock and a little house of stick figures who
 live their own lives, and whom you can pick up, give rides to and tip over.
 
-This is an early version. See "What is not done yet" below.
+There are 55 games in five menus, plus six short tests. [GUIDE.md](GUIDE.md)
+walks through every feature: each panel, each game and its keys, the
+crew, the Settings window, safety, and where things are kept.
 
 The widgets were first made for GeekTool and Übersicht. Deskbox was written
 so that they need neither.
